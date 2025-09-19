@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Quiz Search - Advanced</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h2 {
+            color: #1d2129;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            font-weight: 600;
+        }
+
+        .search-wrapper {
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 40px;
+        }
+
+        .filter-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+            min-height: 30px;
+        }
+
+        .filter-pill {
+            display: flex;
+            align-items: center;
+            background-color: #4a90e2;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 16px;
+            font-size: 0.85rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .filter-pill .close-btn {
+            margin-left: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .search-container {
+            position: relative;
+            width: 100%;
+        }
+
+        #search {
+            width: 100%;
+            padding: 15px 20px;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        #search:focus {
+            border-color: #4a90e2;
+            box-shadow: 0 4px 10px rgba(74, 144, 226, 0.2);
+        }
+
+        #results {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .question {
+            background-color: #fff;
+            margin-bottom: 15px;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease-in-out;
+            border-left: 5px solid transparent;
+        }
+
+        .question:hover {
+            border-left-color: #4a90e2;
+        }
+
+        .question-content {
+            margin-bottom: 15px;
+        }
+
+        .question-content strong {
+            font-weight: 600;
+            color: #1d2129;
+        }
+
+        .answer {
+            padding-left: 20px;
+            border-left: 3px solid #4a90e2;
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+        .answer strong {
+            color: #4a90e2;
+        }
+
+        .badges {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .badge {
+            padding: 2px 6px;
+            border-radius: 12px;
+            font-size: 0.6rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-course {
+            background-color: #e7f3ff;
+            color: #4a90e2;
+        }
+
+        .badge-category {
+            background-color: #e4f7f1;
+            color: #34a853;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="search-wrapper">
+        <div id="filter-container" class="filter-container"></div>
+        <div class="search-container">
+            <input type="text" id="search" placeholder="Search keywords or use tags like 'course:crm'...">
+        </div>
+    </div>
+    <div id="results"></div>
+
+    <script>
+        const data = {
+            "questions": [
+                {
+                    "course": "introduction",
+                    "category": "certification",
+                    "question": "How many languages can be installed in an Odoo database?",
+                    "answer": "Multiple languages can be installed; there is no limit"
+                },
+                {
+                    "course": "introduction",
+                    "category": "certification",
+                    "question": "How do you archive a company in Odoo?",
+                    "answer": "Go to general setting > manage companies > select the company line > action > archive"
+                },
+                {
+                    "course": "introduction",
+                    "category": "certification",
+                    "question": "Can a user with only 'Access rights' set for their administration permissions install new app or module",
+                    "answer": "No, but can send request to activate."
+                },
+                {
+                    "course": "introduction",
+                    "category": "certification",
+                    "question": "What types of message notifcations can be accessed from the message menu?",
+                    "answer": "DM, group, channel, odoobot, livechat, errors, activities"
+                },
+                {
+                    "course": "introduction",
+                    "category": "certification",
+                    "question": "What action(s) need to be taken on the Odoo dashboard to order the placement of the icons?",
+                    "answer": "click on the app and hold left click til the app icon is tilt to the right"
+                },
+                {
+                    "course": "introduction",
+                    "category": "certification",
+                    "question": "Which of the following address types cannot be selected on a contact record?",
+                    "answer": "payment Address"
+                },
+                {
+                    "course": "introduction",
+                    "category": "certification",
+                    "question": "By default when are followers notified in a record?",
+                    "answer": "message/dicussion and @ mentions"
+                },
+                {
+                    "course": "website",
+                    "category": "certification",
+                    "question": "What reporting tool is/are available in 'Settings'of my website to track traffic?",
+                    "answer": "Pausible, Google Analytics, and google console search."
+                },
+                {
+                    "course": "website",
+                    "category": "certification",
+                    "question": "Is it possible to hide a building block for a specific language?",
+                    "answer": "No, its not possible to hide a block by language but only country."
+                },
+                {
+                    "course": "website",
+                    "category": "certification",
+                    "question": "On what support can you decide to hide certain content blocks when editing your website?",
+                    "answer": "Desktop and mobile"
+                },
+                {
+                    "course": "website",
+                    "category": "certification",
+                    "question": "how can you animate elements of your website?",
+                    "answer": "You can add on scroll and on appear animations on most text, images and blocks. And you can add on hover on image."
+                },
+                {
+                    "course": "website",
+                    "category": "certification",
+                    "question": "Is it possible to add a hyperlink to an image on your website?",
+                    "answer": "Yes, by adding a URL to the media in the website builder."
+                },
+                {
+                    "course": "website",
+                    "category": "certification",
+                    "question": "After installing the website app, you pick a theme. Can you switch to a different theme later?",
+                    "answer": "Yes, go to the 'Theme tab' in 'Edit' mode and choose switch theme."
+                },
+                {
+                    "course": "website",
+                    "category": "certification",
+                    "question": "What social media wall be display on your website?",
+                    "answer": "Instagram"
+                },
+                {
+                    "course": "ecommerce",
+                    "category": "certification",
+                    "question": "All product with an attribute 'A ' should be price higher than attribute B. How can you enforce this rule?",
+                    "answer": "In 'Sales Price' on product variants"
+                },
+                {
+                    "course": "ecommerce",
+                    "category": "certification",
+                    "question": "If you want to show your customers additional products they may be interested in upon checkout, which feature should you use?",
+                    "answer": "Accessory Products"
+                },
+                {
+                    "course": "ecommerce",
+                    "category": "certification",
+                    "question": "From which screen can you put a 'Sale' Ribbon on a product?",
+                    "answer": "from frontend on the catelog page or backend product form"
+                },
+                {
+                    "course": "ecommerce",
+                    "category": "certification",
+                    "question": "Can you edit how variant selection will be displayed on the website product page?",
+                    "answer": "Yes, in customize tab"
+                },
+                {
+                    "course": "ecommerce",
+                    "category": "certification",
+                    "question": "If my customer has an 'invoice address' and 'main address' defined on its profile, which address will be automatically selected for billing when they checkout?",
+                    "answer": "The invoices address"
+                },
+                {
+                    "course": "ecommerce",
+                    "category": "certification",
+                    "question": "Is it possible to set a custom internal reference for each product variant?",
+                    "answer": "Yes"
+                },
+                {
+                    "course": "ecommerce",
+                    "category": "certification",
+                    "question": "What pricelist is used on your online shop for visitors who not logged in?",
+                    "answer": "The default public pricelist"
+                },
+                {
+                    "course": "ecommerce",
+                    "category": "certification",
+                    "question": "When does odoo generate a quotation from the ecommerce module?",
+                    "answer": "When a product is added to the cart"
+                },
+                {
+                    "course": "survey",
+                    "category": "certification",
+                    "question": "Will survey participants always see their answer at the end of the survey?",
+                    "answer": "A link to review their answer is only available if 'No survey' or 'Scoring with answers at the end' is selected."
+                },
+                {
+                    "course": "survey",
+                    "category": "certification",
+                    "question": "Which of the following question types don't exist in Odoo survey?",
+                    "answer": "File upload"
+                },
+                {
+                    "course": "survey",
+                    "category": "certification",
+                    "question": "In the 'Options' tab of a survey from, what are the 'Display Progress as' opitons?",
+                    "answer": "'Percentage left' and 'Number'"
+                },
+                {
+                    "course": "knowledge",
+                    "category": "certification",
+                    "question": "What happens if you send an article to the trash?",
+                    "answer": "The article is sent to the trash and kept there a little while before removal."
+                },
+                {
+                    "course": "knowledge",
+                    "category": "certification",
+                    "question": "Which of the following statements is false? Cover picture...",
+                    "answer": "Cannot be uploaded from my computer"
+                },
+                {
+                    "course": "knowledge",
+                    "category": "certification",
+                    "question": "Which article does knowledge open when I open the app?",
+                    "answer": "The first article of my menu"
+                },
+                {
+                    "course": "marketing",
+                    "category": "certification",
+                    "question": "UTM",
+                    "answer": "Urchine tracking module"
+                },
+                {
+                    "course": "marketing",
+                    "category": "certification",
+                    "question": "Kanban stages in Odoo events",
+                    "answer": "can always be changed on the fly"
+                },
+                {
+                    "course": "introduction",
+                    "category": "certification",
+                    "question": "Why are you able to sort by some fields and not others?",
+                    "answer": "You can only sort field store in the database"
+                },
+                {
+                    "course": "introduction",
+                    "category": "certification",
+                    "question": "What does the great than '>' icon in the upper left corner do when clicked from the dashboard of the database? (with the exception of immediately after login)",
+                    "answer": "The greater than icon '>' will take the user immediately back to the previous page (view) in Odoo that the user was working in"
+                },
+                {
+                    "course": "ecommerce",
+                    "category": "certification",
+                    "question": "If you wanted to show your customers products directly related to an item upon checkout, which feature would you use?",
+                    "answer": "Optional Products"
+                },
+                {
+                    "course": "marketing",
+                    "category": "certification",
+                    "question": "Can you send a mailing to multiple mailing lists at once?",
+                    "answer": "Yes"
+                },
+                {
+                    "course": "marketing",
+                    "category": "certification",
+                    "question": "Can you use the same mailing list for both email and sms marketing mailings?",
+                    "answer": "Yes, since mailing lists contain both email addresses and phone numbers"
+                },
+                {
+                    "course": "marketing",
+                    "category": "certification",
+                    "question": "Marketing campaiges",
+                    "answer": "... are used to centrailize marketing efforts revolving around a central topic"
+                },
+                {
+                    "course": "marketing",
+                    "category": "certification",
+                    "question": "To track a link included in a mailing...",
+                    "answer": "You don't need to do anything, Odoo do it for you"
+                },
+                {
+                    "course": "marketing",
+                    "category": "certification",
+                    "question": "In SMS marketing, under the 'A/B Tests' tab on a message form, which of the following is NOT a 'Winner Selection' option?",
+                    "answer": "Opportunities"
+                },
+                {
+                    "course": "crm",
+                    "category": "certification",
+                    "question": "Which of the following operations can you achieve by sending an email to an Odoo email alias?",
+                    "answer": "Create a lead"
+                },
+                {
+                    "course": "crm",
+                    "category": "certification",
+                    "question": "Which of the following fields is used by Odoo when detecting duplicate leads (not similar lead)",
+                    "answer": "Email"
+                },
+                {
+                    "course": "crm",
+                    "category": "certification",
+                    "question": "is it possible to view the current stage each opportunity is in from the list view?",
+                    "answer": "Yes, in the 'Stage' column"
+                },
+                {
+                    "course": "crm",
+                    "category": "certification",
+                    "question": "What is the impact of setting a sales team on the pipeline?",
+                    "answer": "Only user from this sales team are able to see this stage"
+                },
+                {
+                    "course": "crm",
+                    "category": "certification",
+                    "question": "Which is NOT a lead enrichment?",
+                    "answer": "Enrich lead base on customer behavior"
+                },
+                {
+                    "course": "sales",
+                    "category": "certification",
+                    "question": "Is it possible to seperately set invoice and delivery address for contacts?",
+                    "answer": "Yes, on contact form under 'Contacts & Addresses' tab"
+                },
+                {
+                    "course": "sales",
+                    "category": "certification",
+                    "question": "What happen when you route under inventory tab to Buy and Replenish on order (MTO)",
+                    "answer": "When a sales order is confirmed, a RFQ is created automatically"
+                },
+                {
+                    "course": "sales",
+                    "category": "certification",
+                    "question": "Manufactor option tick on routes",
+                    "answer": "When a reordering rule is triggered, a manufacturing order is generated"
+                },
+                {
+                    "course": "sales",
+                    "category": "certification",
+                    "question": "How would you configure Odoo so that 'Office chair' appears as a suggested product when 'Conference chair' added to their cart in the online store?",
+                    "answer": "List as an optional product"
+                },
+                {
+                    "course": "sales",
+                    "category": "certification",
+                    "question": "In order to manage promotions, coupon, loyatly cards, giftcard you need to activate",
+                    "answer": "Promotions, loyalty & Gift card"
+                },
+                {
+                    "course": "sales",
+                    "category": "certification",
+                    "question": "How do I configure a quarterly subscription product?",
+                    "answer": "Subscription > settings > recurring plan. Create new with three-month billing period."
+                },
+                {
+                    "course": "sales",
+                    "category": "certification",
+                    "question": "Which is NOT a 'Routes' options on a product form?",
+                    "answer": "Upsell"
+                },
+                {
+                    "course": "sales",
+                    "category": "certification",
+                    "question": "Round off to will set to the nearest value ex: 0.05, 14.37 → 14.40, 14.22 → 14.25, 14.01 → 14.05 value all can divide by 0.05",
+                    "answer": "All product end in .90"
+                },
+                {
+                    "course": "sales",
+                    "category": "certification",
+                    "question": "If you would like to group specific sales order lines together to generate subtotals",
+                    "answer": "Sections"
+                },
+                {
+                    "course": "sales",
+                    "category": "certification",
+                    "question": "Which of the following is NOT a 'Variants Creation Mode' option while creating product attribute?",
+                    "answer": "Automatically"
+                },
+                {
+                    "course": "sales",
+                    "category": "certification",
+                    "question": "Which pricelist configuration option allows end users to choose a specific pricelist while shopping online?",
+                    "answer": "Selectable"
+                },
+                {
+                    "course": "purchase",
+                    "category": "certification",
+                    "question": "Using the 'Average Cost' (AVCO) costing method, will the unit cost of a product change when you deliver products? ",
+                    "answer": "No"
+                },
+                {
+                    "course": "purchase",
+                    "category": "certification",
+                    "question": "Where do you define the vendor lead time for a product?",
+                    "answer": "On the vendor tab"
+                },
+                {
+                    "course": "purchase",
+                    "category": "certification",
+                    "question": "Where is the costing method defined?",
+                    "answer": "On the product category"
+                },
+                {
+                    "course": "purchase",
+                    "category": "certification",
+                    "question": "Using the 'Average Cost' (AVCO) costing method, will the cost in the product form change when you receive products?",
+                    "answer": "Yes"
+                },
+                {
+                    "course": "purchase",
+                    "category": "certification",
+                    "question": "Can you combine multiple purchase orders into one vendor bill?",
+                    "answer": "Yes"
+                },
+                {
+                    "course": "purchase",
+                    "category": "certification",
+                    "question": "An RFQ is automatically created whenever the following happens:",
+                    "answer": "Route set to 'Buy' and reordering rule is triggered"
+                },
+                {
+                    "course": "purchase",
+                    "category": "certification",
+                    "question": "A product has a lead time of 15 days and there is a purchase security lead time of 5 days. What will be the scheduled date for the receipt?",
+                    "answer": "Today + 15 days"
+                },
+                {
+                    "course": "purchase",
+                    "category": "certification",
+                    "question": "What happens when you set the 'Purchase Order Approval' to a minimum amount of $200?",
+                    "answer": "A user with 'Purchase Administrator' access right need to approve any purchase order above $200"
+                },
+                {
+                    "course": "purchase",
+                    "category": "certification",
+                    "question": "Can you create alternative requests for quotation (RFQs) for multiple vendors, with the same products, to find the best price?",
+                    "answer": "Yes, by clicking 'Create Alternative' under the 'Alternatives' tab from a new RFQ, and selecting 'Copy Product'"
+                },
+                {
+                    "course": "purchase",
+                    "category": "certification",
+                    "question": "When a preset Discount is set on a Vendor Pricelist for a specific product, can thé discount be overridden on an RFQ?",
+                    "answer": "Yes, can be modified directly on the RFQ line"
+                },
+                {
+                    "course": "purchase",
+                    "category": "certification",
+                    "question": "You currently have 4 units of a table on hand, with a reordering rule with a Min. of 5 and a Max. of 15 units. What will be the information on the purchase order triggered by this rule?",
+                    "answer": "Vendor = Azure Interior, price = $470/unit"
+                },
+                {
+                    "course": "sales",
+                    "category": "certification",
+                    "question": "Which of the following is true when you activate the 'Margins' setting in Sales > Con > Settings?",
+                    "answer": "Sale order lines can show both the unit price and the cost price of the product, as well as the margin, by calculating the difference between the two."
+                },
+                {
+                    "course": "purchase",
+                    "category": "certification",
+                    "question": "What does setting a product's 'Control Policy' to 'On ordered quantities' do?",
+                    "answer": "When create vendor bill, the quanitity and price are automatically set to the ordered amount."
+                },
+                {
+                    "course": "project & timesheets",
+                    "category": "certification",
+                    "question": "Is it possible to define different Kanban stages for different project?",
+                    "answer": "Yes"
+                },
+                {
+                    "course": "project & timesheets",
+                    "category": "certification",
+                    "question": "You can bill time spent by your employee at different rate depending on the project",
+                    "answer": "True"
+                },
+                {
+                    "course": "project & timesheets",
+                    "category": "certification",
+                    "question": "Which statement is true?",
+                    "answer": "The tasks in 'My Tasks' pipeline are manually dispatched across stages by the user"
+                },
+                {
+                    "course": "project & timesheets",
+                    "category": "certification",
+                    "question": "When a recurrent task is created..",
+                    "answer": "Subsequent tasks is generated as soon as the previous task is done or cannceled"
+                },
+                {
+                    "course": "project & timesheets",
+                    "category": "certification",
+                    "question": "What kind of costs are taken into account in the project updates?",
+                    "answer": "All of the above"
+                },
+                {
+                    "course": "project & timesheets",
+                    "category": "certification",
+                    "question": "What condition(s) must be met for the milestones of your project to be invoiced?",
+                    "answer": "All the above"
+                },
+                {
+                    "course": "project & timesheets",
+                    "category": "certification",
+                    "question": "How can you mark the milestones of your project as reached?",
+                    "answer": "Manually"
+                },
+                {
+                    "course": "project & timesheets",
+                    "category": "certification",
+                    "question": "What does it mean when a milestone is displayed in green?",
+                    "answer": "The milestone is ready to mark as reached, as all of its tasks have been completed."
+                },
+                {
+                    "course": "project & timesheets",
+                    "category": "certification",
+                    "question": "How are hours billed at a fixed price computed",
+                    "answer": "These are timesheeted hours linked to a sales order, where the invoicing policy is set to 'prepaid'."
+                },
+                {
+                    "course": "project & timesheets",
+                    "category": "certification",
+                    "question": "When entering timesheets, how is the timesheet cost generated?",
+                    "answer": "By setting an hourly cost on the employee form"
+                },
+                {
+                    "course": "project & timesheets",
+                    "category": "certification",
+                    "question": "What do the timesheet lines in italics represent?",
+                    "answer": "Project or task for which user has not yet timesheeted in this period"
+                },
+                {
+                    "course": "project & timesheets",
+                    "category": "certification",
+                    "question": "When using Timesheets default settings, what happens when you stop the timer after 4 minutes?",
+                    "answer": "The duration is rounded up to 15 minutes"
+                },
+                {
+                    "course": "project & timesheets",
+                    "category": "certification",
+                    "question": "What feature in the Grid view helps identify missing hours in timesheets?",
+                    "answer": "Spot missing hours"
+                },
+                {
+                    "course": "project & timesheets",
+                    "category": "certification",
+                    "question": "How can you quickly find under-assigned hours in employees timesheet?",
+                    "answer": "By spoting missing hours in the grid view"
+                },
+                {
+                    "course": "project & timesheets",
+                    "category": "certification",
+                    "question": "Does timeoff automatically create timesheets",
+                    "answer": "Yes, only if time off is checked in the settings"
+                },
+                {
+                    "course": "project & timesheets",
+                    "category": "certification",
+                    "question": "Which statement is true?",
+                    "answer": "The timesheets of a billable task can be linked to different sales order items (not sure) maybe D."
+                },
+                {
+                    "course": "project & timesheets",
+                    "category": "certification",
+                    "question": "Which statement is true?",
+                    "answer": "You can invoice timesheets from a specific period"
+                },
+                {
+                    "course": "project & timesheets",
+                    "category": "certification",
+                    "question": "Which statement is true?",
+                    "answer": "Anita Oilver is missing 26 hours in her timesheets, according to her contract"
+                },
+                {
+                    "course": "project & timesheets",
+                    "category": "certification",
+                    "question": "Why is the 'Delivered' field still empty?",
+                    "answer": "Because timesheets still need to be encode and linkn to sale order (not sure)"
+                },
+                {
+                    "course": "project & timesheets",
+                    "category": "certification",
+                    "question": "Which statement is true?",
+                    "answer": "Employees cannot record or edit new timesheets when timesheets from an earlier"
+                },
+                {
+                    "course": "project & timesheets",
+                    "category": "certification",
+                    "question": "Employee billing time target is configured...",
+                    "answer": "In HR settings of the individual employee form"
+                },
+                {
+                    "course": "project & timesheets",
+                    "category": "certification",
+                    "question": "Which statement is false?",
+                    "answer": "You have to manually encode timesheets entries for timeoff"
+                },
+                {
+                    "course": "accounting and invoicing",
+                    "category": "certification",
+                    "question": "Is it possible to still make some corrections after the 'Lock Everything' lock date",
+                    "answer": "An authorize user can set a tempory exception for themselve and other users and select desire exception duration"
+                },
+                {
+                    "course": "accounting and invoicing",
+                    "category": "certification",
+                    "question": "What happens if a currency is not set on an accounting account?",
+                    "answer": "The account can be used for transactions in any currency"
+                },
+                {
+                    "course": "accounting and invoicing",
+                    "category": "certification",
+                    "question": "In which format can you NOT import your bank statements in Odoo?",
+                    "answer": "XBRL"
+                },
+                {
+                    "course": "accounting and invoicing",
+                    "category": "certification",
+                    "question": "How can you set up follow-up actions for payment due from a customer?",
+                    "answer": "Create follow-up levels then set reminders in the customer's contact form"
+                },
+                {
+                    "course": "accounting and invoicing",
+                    "category": "certification",
+                    "question": "How are the follow-up actions triggered?",
+                    "answer": "Based on due date"
+                },
+                {
+                    "course": "accounting and invoicing",
+                    "category": "certification",
+                    "question": "Where is the Catalog view available?",
+                    "answer": "On invoices and vendor bills"
+                },
+                {
+                    "course": "accounting and invoicing",
+                    "category": "certification",
+                    "question": "Apart of miscellaneous, what are the different types of journals you can assign?",
+                    "answer": "Bank, cash, sale, purchase and credit card"
+                },
+                {
+                    "course": "accounting and invoicing",
+                    "category": "certification",
+                    "question": "How can you modify a posted journal entry's sequence and/or reference?",
+                    "answer": "You can modify the reference of a posted journal entry, but to modify the sequence to need to activate developer mode, select the journal entry and resequence it from the action menu."
+                },
+                {
+                    "course": "accounting and invoicing",
+                    "category": "certification",
+                    "question": "How can you automatically generate invoices in one company from bills in another?",
+                    "answer": "Select the Synchronize invoice/bills option in the company that should generate invoices."
+                },
+                {
+                    "course": "accounting and invoicing",
+                    "category": "certification",
+                    "question": "How can you set a lock date for only vendor bills?",
+                    "answer": "Set the lock purchase date"
+                },
+                {
+                    "course": "accounting and invoicing",
+                    "category": "certification",
+                    "question": "How can you automatically cancel all journal entries from before a specific date?",
+                    "answer": "Invoicing switch threshold"
+                },
+                {
+                    "course": "accounting and invoicing",
+                    "category": "certification",
+                    "question": "How can you include a spelled out invoice total on an invoice report?",
+                    "answer": "In the acocunting setting, enable the 'Total amount of invoice in letters' feature"
+                },
+                {
+                    "course": "accounting and invoicing",
+                    "category": "certification",
+                    "question": "What kind of actions can you define when using follow-up levels?",
+                    "answer": "All are possible, sms, email and letter"
+                },
+                {
+                    "course": "accounting and invoicing",
+                    "category": "certification",
+                    "question": "What does it mean when a line item in the 'Match Existing Entries' section of the bank reconciliation screen is highlighted in blue?",
+                    "answer": "It is showing a registered payment."
+                },
+                {
+                    "course": "accounting and invoicing",
+                    "category": "certification",
+                    "question": "How are total tax amounts rounded on an invoice?",
+                    "answer": "Either 'globally' or 'per line', depending on the setting in the accounting settings"
+                },
+                {
+                    "course": "accounting and invoicing",
+                    "category": "certification",
+                    "question": "How do you compute the total due by a customer?",
+                    "answer": "The balance related to this customer in a receivable account"
+                },
+                {
+                    "course": "accounting and invoicing",
+                    "category": "certification",
+                    "question": "What happens when you post a vendor bill with an accounting date in the previous fiscal period that has already been locked?",
+                    "answer": "Odoo automatically change the accounting date to the next open fiscal period and post the vendor bill"
+                },
+                {
+                    "course": "accounting and invoicing",
+                    "category": "certification",
+                    "question": "What change when enabling the account firm mode",
+                    "answer": "All the above"
+                },
+                {
+                    "course": "accounting and invoicing",
+                    "category": "certification",
+                    "question": "How do closing dates work in the case of multiple branches?",
+                    "answer": "There is a common fiscal position handled by the parant company and reflected in all branches"
+                },
+                {
+                    "course": "accounting and invoicing",
+                    "category": "certification",
+                    "question": "What happens when the credit limit per company and/or partner is reached?",
+                    "answer": "A warning on sale orders or customer invoice is displayed"
+                },
+                {
+                    "course": "inventory",
+                    "category": "certification",
+                    "question": "Where do you define the cost price of a product variant?",
+                    "answer": "At the product variant level"
+                },
+                {
+                    "course": "inventory",
+                    "category": "certification",
+                    "question": "When performing an inventory adjustment, what is created when applying the counted quantities for several product lines at the same time?",
+                    "answer": "One stock move per adjustment line with an updated quantity"
+                },
+                {
+                    "course": "inventory",
+                    "category": "certification",
+                    "question": "When manually update the quantity on hand does it generate stock move?",
+                    "answer": "Yes"
+                },
+                {
+                    "course": "inventory",
+                    "category": "certification",
+                    "question": "Which costing methods can 'Landed Cost' be used with?",
+                    "answer": "Both FIFO and AVCO"
+                },
+                {
+                    "course": "inventory",
+                    "category": "certification",
+                    "question": "You can set an expiration date on a new products recieved to your inventory at which stages?",
+                    "answer": "Both, when receiving products and once the lots are in stock"
+                },
+                {
+                    "course": "inventory",
+                    "category": "certification",
+                    "question": "I want to configure a specific route in my warehouse for FedEx, but it needs to be different than the route we use for DHL. I can do this by:",
+                    "answer": "Create a custom route for the shipping methods and setting it in the routes field in the inventory > config > shipping methods"
+                },
+                {
+                    "course": "inventory",
+                    "category": "certification",
+                    "question": "How do you look up which products have been sitting in stock the longest?",
+                    "answer": "Go to reporting > stock aging"
+                },
+                {
+                    "course": "inventory",
+                    "category": "certification",
+                    "question": "Given that you currently have 10 units on hand and 5 forecasted units of the product, when the reordering rule is triggered, how many additional units will be ordered?",
+                    "answer": "35 (to order = max - forecasted)"
+                },
+                {
+                    "course": "inventory",
+                    "category": "certification",
+                    "question": "When performing an inventory adjustment that increases a product's stock from O to 5 units, what are the 'Location Types' of the locations involved in the resulting stock move?",
+                    "answer": "from 'Inventory Loss' to 'Internal Location'"
+                },
+                {
+                    "course": "inventory",
+                    "category": "certification",
+                    "question": "Your warehouse is set up to deliver in three steps: pick, pack, and ship. In the 'Pick' step, you are supposed to pick 10 cHairs and 5 desks, but you accidentally pick 15 chairs and 2 desks. You select 'No Backorder' during the process. What will be the result in the 'Pack' step?",
+                    "answer": "15 chairs, 2 desks"
+                },
+                {
+                    "course": "inventory",
+                    "category": "certification",
+                    "question": "Closest location removal",
+                    "answer": "For the Closest Location removal strategy, products are picked based on the alphanumeric order of storage location titles."
+                },
+                {
+                    "course": "inventory",
+                    "category": "certification",
+                    "question": "Which of the following statements about 'Inventory Adjustments' is false?",
+                    "answer": "You can set frequency of inventory counts for product categories"
+                },
+                {
+                    "course": "inventory",
+                    "category": "certification",
+                    "question": "Which of the following statements is TRUE about products with the product type set to 'Goods' and the Track Inventory field unchecked?",
+                    "answer": "The product does not appear in packages"
+                },
+                {
+                    "course": "inventory",
+                    "category": "certification",
+                    "question": "What does 'move entire package' do when activated under the operation types?",
+                    "answer": "'Move entire package' will move all products contained in a package in one simple move."
+                },
+                {
+                    "course": "inventory",
+                    "category": "certification",
+                    "question": "Which of the following can't have barcode on them?",
+                    "answer": "Product categories"
+                },
+                {
+                    "course": "inventory",
+                    "category": "certification",
+                    "question": "Free stock in Transit line represent",
+                    "answer": "Recieve product in input location but not yet in stock"
+                },
+                {
+                    "course": "inventory",
+                    "category": "certification",
+                    "question": "Is it possible for company using 'location' to have 2 different products with the same serial number?",
+                    "answer": "No"
+                },
+                {
+                    "course": "inventory",
+                    "category": "certification",
+                    "question": "setting a package type on packaging allow me to ",
+                    "answer": "A & B, allow select the right package type when packing and trigger putaways base on product type"
+                },
+                {
+                    "course": "manufacturing & shop floor",
+                    "category": "certification",
+                    "question": "What does it mean when an ECO stage is designated as the 'Final Stage'?",
+                    "answer": "When ECO reach this stage, changes are automatically applied"
+                },
+                {
+                    "course": "manufacturing & shop floor",
+                    "category": "certification",
+                    "question": "When setting an analytical account on a manufacturing order, how are the various costs accounted for?",
+                    "answer": "Only consumed component and work order cost are accounted for negatively"
+                },
+                {
+                    "course": "manufacturing & shop floor",
+                    "category": "certification",
+                    "question": "Can you assign a work order without work center?",
+                    "answer": "No"
+                },
+                {
+                    "course": "manufacturing & shop floor",
+                    "category": "certification",
+                    "question": "What is the purpose of ECO",
+                    "answer": "to make changes to a BOM or introduce new product"
+                },
+                {
+                    "course": "manufacturing & shop floor",
+                    "category": "certification",
+                    "question": "In an OEE calculation, what is considered as fully productive time?",
+                    "answer": "Recorded working time that doesn't exceed the expected working time"
+                },
+                {
+                    "course": "manufacturing & shop floor",
+                    "category": "certification",
+                    "question": "In the MPS, what does an orange-colored cell indicate about replenishment?",
+                    "answer": "replenishment order has already been generated, and its quantity was too low considering current data."
+                },
+                {
+                    "course": "manufacturing & shop floor",
+                    "category": "certification",
+                    "question": "What does the capacity of a work center represent?",
+                    "answer": "the number of units of a product that can be processed simultaneously at that work center"
+                },
+                {
+                    "course": "manufacturing & shop floor",
+                    "category": "certification",
+                    "question": "Which of the following is true about splitting/merging manufacturing orders?",
+                    "answer": "Only same BOM can be merged"
+                },
+                {
+                    "course": "manufacturing & shop floor",
+                    "category": "certification",
+                    "question": "When do you need to click 'Check Availability' on an MO to make it reappear in the Shop Floor module?",
+                    "answer": "After replenish scrapped component and adding a component"
+                },
+                {
+                    "course": "manufacturing & shop floor",
+                    "category": "certification",
+                    "question": "Can you define a quality control point on incoming shipments?",
+                    "answer": "Yes"
+                },
+                {
+                    "course": "manufacturing & shop floor",
+                    "category": "certification",
+                    "question": "When are stock moves registered for a repair order?",
+                    "answer": "After finishing the repair order"
+                },
+                {
+                    "course": "manufacturing & shop floor",
+                    "category": "certification",
+                    "question": "How do you specify that a product is subcontracted?",
+                    "answer": "Via the BoM type on the product's bill of material"
+                },
+                {
+                    "course": "manufacturing & shop floor",
+                    "category": "certification",
+                    "question": "Is it possible to set up flexible consumption for subcontracted production?",
+                    "answer": "Yes"
+                },
+                {
+                    "course": "manufacturing & shop floor",
+                    "category": "certification",
+                    "question": "What do the additional row options Actual Demand Y-I and Actual Demand Y-2 refer to in the Master Production Schedule (MPS)?",
+                    "answer": "The quantity of products sold at this time last year and two years ago, respectively"
+                },
+                {
+                    "course": "manufacturing & shop floor",
+                    "category": "certification",
+                    "question": "Where can you access a consolidated dverview of component lead times and projected product availability?",
+                    "answer": "On the BoM 'Overview'"
+                },
+                {
+                    "course": "manufacturing & shop floor",
+                    "category": "certification",
+                    "question": "What must happen in order to mark a subcontracted order as complete?",
+                    "answer": "The user must validate the receipt of the product from the subcontractor"
+                },
+                {
+                    "course": "manufacturing & shop floor",
+                    "category": "certification",
+                    "question": "What happens when you click the 'mark as done' button on a work order card in the shop floor module?",
+                    "answer": "The work order card fade away and move to the next work order"
+                },
+                {
+                    "course": "manufacturing & shop floor",
+                    "category": "certification",
+                    "question": "How do you configure your BoMs to produce several products at once (A + B = C + D)",
+                    "answer": "By specifying by-products on the BOM"
+                },
+                {
+                    "course": "manufacturing & shop floor",
+                    "category": "certification",
+                    "question": "When are forcasted quantities updated for components used in a manufacturing order?",
+                    "answer": "At confirmation of the manufacturing order"
+                },
+                {
+                    "course": "manufacturing & shop floor",
+                    "category": "certification",
+                    "question": "What type of quality check should I perform if, during the same operation, various lots of the same product must be tested separately? ",
+                    "answer": "Quantity quality check"
+                },
+                {
+                    "course": "manufacturing & shop floor",
+                    "category": "certification",
+                    "question": "When invoicing repair order what lines are used?",
+                    "answer": "Both, partline and operation line"
+                },
+                {
+                    "course": "manufacturing & shop floor",
+                    "category": "certification",
+                    "question": "Where is OEE computed",
+                    "answer": "at work center"
+                },
+                {
+                    "course": "human resources",
+                    "category": "certification",
+                    "question": "How can you have superheros on your team",
+                    "answer": "by using the referrals app"
+                },
+                {
+                    "course": "human resources",
+                    "category": "certification",
+                    "question": "How do you auto send an email asking an applicant to schedule an interview in the recruitment app?",
+                    "answer": "Edit the stage in the pipeline and set the email template to 'Recruitment: Schedule Interview'"
+                },
+                {
+                    "course": "human resources",
+                    "category": "certification",
+                    "question": "Which is not a default report avilable in the recruitment app?",
+                    "answer": "Cost per hire"
+                },
+                {
+                    "course": "human resources",
+                    "category": "certification",
+                    "question": "How does the Launch app determine which vendor's products to display on any given day?",
+                    "answer": "Base on the 'Avilable on' field in the vendor's product form"
+                },
+                {
+                    "course": "human resources",
+                    "category": "certification",
+                    "question": "Which condition must be met for an expense to be created from an email?",
+                    "answer": "The person submitting the expense need to have an odoo user account or employee associate with their email address"
+                },
+                {
+                    "course": "human resources",
+                    "category": "certification",
+                    "question": "Where is the default work entry type of an employee defined in Odoo?",
+                    "answer": "Payroll > Configuration > Salary Structure Types > Structure type form > Default Work Entry Type"
+                },
+                {
+                    "course": "human resources",
+                    "category": "certification",
+                    "question": "When creating an expense report, who will automatically be set as the one resposible for the validation of your expense?",
+                    "answer": "Whoever is set as the person responsible for approving your expense on the employee form"
+                },
+                {
+                    "course": "human resources",
+                    "category": "certification",
+                    "question": "How would you set up a mechanism where the amount of time off an employee gets depends on his/her number of days worked?",
+                    "answer": "You create a new Allocation and set the allocation type to 'Accural Allocation'"
+                },
+                {
+                    "course": "human resources",
+                    "category": "certification",
+                    "question": "In the payroll application, from which source are 'Working entires generated'?",
+                    "answer": "Planning, Attendances, and Time Off"
+                },
+                {
+                    "course": "spreadsheet",
+                    "category": "certification",
+                    "question": "When you share a dashboard using the share button, what will you actually share?",
+                    "answer": "A URL leading to a frozen version in a read only mode"
+                },
+                {
+                    "course": "spreadsheet",
+                    "category": "certification",
+                    "question": "How can you make sure new records are added to your pivot?",
+                    "answer": "Both, use pivot table function and generate extra line at the right place"
+                },
+                {
+                    "course": "spreadsheet",
+                    "category": "certification",
+                    "question": "How can you remove extra space characters in range of cells?",
+                    "answer": "Both, delete and trim"
+                },
+                {
+                    "course": "spreadsheet",
+                    "category": "certification",
+                    "question": "Who can have access to a new spreadsheet?",
+                    "answer": "Anyone who has general access to the spreadsheet or list in a view or edit"
+                },
+                {
+                    "course": "spreadsheet",
+                    "category": "certification",
+                    "question": "How can you edit the domain of your data table to include or exlude specific value?",
+                    "answer": "edit it using a condition formating rule"
+                },
+                {
+                    "course": "spreadsheet",
+                    "category": "certification",
+                    "question": "How can you manually refresh the values of pivot cells",
+                    "answer": "From the data menu in the top bar"
+                },
+                {
+                    "course": "pos",
+                    "category": "certification",
+                    "question": "Which affirmation is correct?",
+                    "answer": "The point of sales app cannot work without the inventory and invoicing app"
+                },
+                {
+                    "course": "pos",
+                    "category": "certification",
+                    "question": "What are the means Of payment that cannot be used when ordering at a kiosk?",
+                    "answer": "Pay by cash using an integrated cash drawer"
+                },
+                {
+                    "course": "pos",
+                    "category": "certification",
+                    "question": "How can you generate an invoice for your customers?",
+                    "answer": "Both"
+                },
+                {
+                    "course": "pos",
+                    "category": "certification",
+                    "question": "The choice of a payment acquirer depends on various factor such as:",
+                    "answer": "The choice of a payment acquirer in Odoo POS depends on your shop’s country, business needs, business turnover, business sector and your POS setup."
+                },
+                {
+                    "course": "studio",
+                    "category": "certification",
+                    "question": "In the report editor, which command should be used to add a field?",
+                    "answer": "/field"
+                },
+                {
+                    "course": "studio",
+                    "category": "certification",
+                    "question": "Which field types are allowed as measures in the pivot view?",
+                    "answer": "Numeric, float and Monetary"
+                },
+                {
+                    "course": "studio",
+                    "category": "certification",
+                    "question": "How do global and group-specific record rules interact?",
+                    "answer": "Global rules cannot be bypassed, and group-specific rules can only expand access within the limits defined by the global rules."
+                },
+                {
+                    "course": "studio",
+                    "category": "certification",
+                    "question": "What does it mean when text is highlighted in blue in the report editor",
+                    "answer": "These are the placeholders for elements that may vary from one instance of the report to another"
+                },
+                {
+                    "course": "studio",
+                    "category": "certification",
+                    "question": "What happens when you modify the footer of an invoice report?",
+                    "answer": "The footer is modified for all reports"
+                }
+            ]
+        }
+
+        const searchInput = document.getElementById('search');
+        const resultsDiv = document.getElementById('results');
+        const filterContainer = document.getElementById('filter-container');
+        let activeFilters = [];
+
+        const renderFilters = () => {
+            filterContainer.innerHTML = activeFilters.map((filter, index) => `
+                <div class="filter-pill">
+                    ${filter.type}: <strong>${filter.value}</strong>
+                    <span class="close-btn" data-index="${index}">&times;</span>
+                </div>
+            `).join('');
+
+            // Add event listeners to the close buttons
+            document.querySelectorAll('.close-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = e.target.getAttribute('data-index');
+                    activeFilters.splice(index, 1);
+                    renderFilters();
+                    performSearch();
+                });
+            });
+        };
+
+        const performSearch = () => {
+            const keywords = searchInput.value.toLowerCase().split(' ').filter(k => k && !k.includes(':'));
+
+            // 1. Apply tag filters first
+            let filteredResults = data.questions;
+            if (activeFilters.length > 0) {
+                filteredResults = data.questions.filter(q => {
+                    return activeFilters.every(filter => {
+                        return q[filter.type].toLowerCase().includes(filter.value.toLowerCase());
+                    });
+                });
+            }
+
+            // 2. Apply keyword search on the already filtered results
+            const results = filteredResults.filter(q =>
+                keywords.every(k =>
+                    q.question.toLowerCase().includes(k) ||
+                    q.answer.toLowerCase().includes(k)
+                )
+            );
+
+            // 3. Render the final results
+            resultsDiv.innerHTML = results.map(q => `
+                <div class="question">
+                    <div class="badges">
+                        <span class="badge badge-course">${q.course}</span>
+                        <span class="badge badge-category">${q.category}</span>
+                    </div>
+                    <div class="question-content">
+                        <strong>Q:</strong> ${q.question}
+                    </div>
+                    <div class="answer">
+                        <strong>${q.answer}</strong> 
+                    </div>
+                </div>
+            `).join('');
+
+            if (!results.length && (searchInput.value || activeFilters.length > 0)) {
+                resultsDiv.innerHTML = "<p><em>No results found for your criteria.</em></p>";
+            } else if (!results.length && !searchInput.value && activeFilters.length === 0) {
+                resultsDiv.innerHTML = "";
+            }
+        };
+
+        searchInput.addEventListener('input', performSearch);
+
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const value = searchInput.value.trim();
+                if (value.includes(':')) {
+                    const [type, filterValue] = value.split(':', 2);
+                    if ((type === 'course' || type === 'category') && filterValue) {
+                        // Avoid adding duplicate filters
+                        if (!activeFilters.some(f => f.type === type && f.value.toLowerCase() === filterValue.toLowerCase())) {
+                            activeFilters.push({ type, value: filterValue });
+                            renderFilters();
+                        }
+                        searchInput.value = ''; // Clear input after adding tag
+                        performSearch();
+                    }
+                }
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === '/' && document.activeElement !== searchInput) {
+                e.preventDefault();
+                searchInput.focus();
+            }
+        });
+
+        // Initial render
+        renderFilters();
+
+    </script>
+</body>
+
+</html>
